@@ -1,0 +1,940 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>机电工程资料库 - 专业机电技术资料商城</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* ========== CSS 变量 & 全局 ========== */
+        :root {
+            --bg-dark: #0a0e17;
+            --bg-card: #111827;
+            --bg-card-hover: #1a2332;
+            --primary: #00d4ff;
+            --primary-dark: #0099cc;
+            --accent: #ffd700;
+            --accent2: #ff6b35;
+            --text: #e0e7ef;
+            --text-dim: #8899aa;
+            --border: #1e293b;
+            --glow: 0 0 20px rgba(0, 212, 255, 0.3);
+            --glow-strong: 0 0 40px rgba(0, 212, 255, 0.5);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+            background: var(--bg-dark);
+            color: var(--text);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* 网格背景 */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background-image: 
+                linear-gradient(rgba(0,212,255,0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0,212,255,0.03) 1px, transparent 1px);
+            background-size: 60px 60px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        a { text-decoration: none; color: inherit; }
+        img { max-width: 100%; display: block; }
+        .container { max-width: 1280px; margin: 0 auto; padding: 0 20px; }
+
+        /* ========== 导航栏 ========== */
+        .navbar {
+            position: fixed; top: 0; left: 0; width: 100%;
+            background: rgba(10, 14, 23, 0.95);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border);
+            z-index: 1000;
+            transition: all 0.3s;
+        }
+        .navbar.scrolled {
+            box-shadow: 0 4px 30px rgba(0,212,255,0.15);
+        }
+        .nav-inner {
+            display: flex; align-items: center; justify-content: space-between;
+            height: 70px;
+        }
+        .logo {
+            display: flex; align-items: center; gap: 12px;
+            font-size: 1.4rem; font-weight: 700;
+        }
+        .logo-icon {
+            width: 42px; height: 42px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            border-radius: 10px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.3rem;
+            box-shadow: var(--glow);
+            animation: pulse-glow 2s infinite;
+        }
+        @keyframes pulse-glow {
+            0%, 100% { box-shadow: 0 0 20px rgba(0,212,255,0.3); }
+            50% { box-shadow: 0 0 35px rgba(0,212,255,0.6); }
+        }
+        .logo-text {
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .nav-links { display: flex; gap: 8px; list-style: none; }
+        .nav-links a {
+            padding: 8px 18px;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            transition: all 0.3s;
+            position: relative;
+        }
+        .nav-links a:hover, .nav-links a.active {
+            background: rgba(0,212,255,0.1);
+            color: var(--primary);
+        }
+        .nav-actions { display: flex; align-items: center; gap: 12px; }
+        .btn {
+            padding: 10px 24px;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: none;
+            display: inline-flex; align-items: center; gap: 8px;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: #000;
+            box-shadow: var(--glow);
+        }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: var(--glow-strong); }
+        .btn-outline {
+            background: transparent;
+            border: 1px solid var(--primary);
+            color: var(--primary);
+        }
+        .btn-outline:hover { background: rgba(0,212,255,0.1); }
+        .cart-badge {
+            position: relative;
+        }
+        .cart-badge .badge {
+            position: absolute; top: -6px; right: -8px;
+            background: var(--accent2);
+            color: #fff;
+            font-size: 0.7rem;
+            width: 18px; height: 18px;
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .mobile-toggle { display: none; background: none; border: none; color: var(--text); font-size: 1.5rem; cursor: pointer; }
+
+        /* ========== 轮播图 ========== */
+        .hero-carousel {
+            margin-top: 70px;
+            position: relative;
+            height: 520px;
+            overflow: hidden;
+        }
+        .carousel-track {
+            display: flex;
+            height: 100%;
+            transition: transform 0.6s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+        .carousel-slide {
+            min-width: 100%; height: 100%;
+            position: relative;
+            display: flex; align-items: center;
+        }
+        .slide-bg {
+            position: absolute; top: 0; left: 0;
+            width: 100%; height: 100%;
+            background-size: cover; background-position: center;
+        }
+        .slide-bg::after {
+            content: '';
+            position: absolute; top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: linear-gradient(135deg, rgba(10,14,23,0.92), rgba(10,14,23,0.7));
+        }
+        .slide-content {
+            position: relative; z-index: 2;
+            padding: 0 60px;
+            max-width: 650px;
+        }
+        .slide-tag {
+            display: inline-block;
+            padding: 6px 16px;
+            background: rgba(0,212,255,0.15);
+            border: 1px solid rgba(0,212,255,0.3);
+            border-radius: 20px;
+            font-size: 0.85rem;
+            color: var(--primary);
+            margin-bottom: 20px;
+        }
+        .slide-title {
+            font-size: 2.8rem;
+            font-weight: 800;
+            line-height: 1.2;
+            margin-bottom: 16px;
+            background: linear-gradient(90deg, #fff, var(--primary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .slide-desc {
+            font-size: 1.1rem;
+            color: var(--text-dim);
+            margin-bottom: 30px;
+            line-height: 1.7;
+        }
+        .carousel-indicators {
+            position: absolute;
+            bottom: 30px; left: 50%;
+            transform: translateX(-50%);
+            display: flex; gap: 10px; z-index: 5;
+        }
+        .indicator {
+            width: 12px; height: 12px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.3);
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .indicator.active {
+            background: var(--primary);
+            box-shadow: 0 0 10px var(--primary);
+            width: 32px; border-radius: 6px;
+        }
+        .carousel-nav {
+            position: absolute; top: 50%;
+            transform: translateY(-50%);
+            width: 50px; height: 50px;
+            border-radius: 50%;
+            background: rgba(0,212,255,0.15);
+            border: 1px solid rgba(0,212,255,0.3);
+            color: var(--primary);
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            z-index: 5;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .carousel-nav:hover { background: rgba(0,212,255,0.3); }
+        .carousel-prev { left: 20px; }
+        .carousel-next { right: 20px; }
+
+        /* ========== 区块通用 ========== */
+        .section { padding: 80px 0; position: relative; z-index: 1; }
+        .section-header { text-align: center; margin-bottom: 50px; }
+        .section-tag {
+            display: inline-block;
+            padding: 5px 18px;
+            background: rgba(0,212,255,0.1);
+            border: 1px solid rgba(0,212,255,0.2);
+            border-radius: 20px;
+            font-size: 0.85rem;
+            color: var(--primary);
+            margin-bottom: 12px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+        .section-title {
+            font-size: 2.2rem;
+            font-weight: 800;
+            margin-bottom: 12px;
+        }
+        .section-desc {
+            color: var(--text-dim);
+            font-size: 1.05rem;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* ========== 商品分类 ========== */
+        .categories-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 20px;
+        }
+        .cat-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 30px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.4s;
+            position: relative;
+            overflow: hidden;
+        }
+        .cat-card::before {
+            content: '';
+            position: absolute; top: 0; left: 0;
+            width: 100%; height: 3px;
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+            transform: scaleX(0);
+            transition: transform 0.4s;
+        }
+        .cat-card:hover::before { transform: scaleX(1); }
+        .cat-card:hover {
+            transform: translateY(-8px);
+            border-color: var(--primary);
+            box-shadow: var(--glow);
+        }
+        .cat-icon {
+            width: 70px; height: 70px;
+            margin: 0 auto 18px;
+            background: rgba(0,212,255,0.08);
+            border-radius: 16px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.8rem;
+            color: var(--primary);
+            transition: all 0.4s;
+        }
+        .cat-card:hover .cat-icon {
+            background: rgba(0,212,255,0.15);
+            transform: scale(1.1);
+        }
+        .cat-name { font-size: 1.05rem; font-weight: 600; margin-bottom: 6px; }
+        .cat-count { font-size: 0.85rem; color: var(--text-dim); }
+
+        /* ========== 热门商品 ========== */
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 24px;
+        }
+        .product-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            overflow: hidden;
+            transition: all 0.4s;
+            position: relative;
+        }
+        .product-card:hover {
+            transform: translateY(-6px);
+            box-shadow: var(--glow);
+            border-color: rgba(0,212,255,0.3);
+        }
+        .product-badge {
+            position: absolute; top: 14px; left: 14px;
+            padding: 4px 12px;
+            border-radius: 6px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            z-index: 3;
+        }
+        .badge-hot { background: var(--accent2); color: #fff; }
+        .badge-new { background: var(--primary); color: #000; }
+        .badge-free { background: #10b981; color: #fff; }
+        .product-thumb {
+            height: 200px;
+            background: linear-gradient(135deg, #1a2332, #0d1520);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 3.5rem;
+            color: rgba(0,212,255,0.2);
+            position: relative;
+            overflow: hidden;
+        }
+        .product-thumb::after {
+            content: '';
+            position: absolute; bottom: 0; left: 0;
+            width: 100%; height: 60%;
+            background: linear-gradient(transparent, var(--bg-card));
+        }
+        .product-info { padding: 20px; }
+        .product-title {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 8px;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        .product-meta {
+            display: flex; align-items: center; gap: 12px;
+            margin-bottom: 14px;
+            font-size: 0.85rem;
+            color: var(--text-dim);
+        }
+        .product-meta i { color: var(--primary); margin-right: 4px; }
+        .product-bottom {
+            display: flex; align-items: center; justify-content: space-between;
+        }
+        .product-price {
+            font-size: 1.3rem;
+            font-weight: 800;
+            color: var(--accent);
+        }
+        .product-price .unit { font-size: 0.8rem; font-weight: 400; color: var(--text-dim); }
+        .btn-buy {
+            padding: 8px 20px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: #000;
+            border: none; border-radius: 8px;
+            font-size: 0.9rem; font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .btn-buy:hover { transform: scale(1.05); box-shadow: var(--glow); }
+
+        /* ========== 扫码支付 ========== */
+        .payment-section {
+            background: linear-gradient(180deg, var(--bg-dark), #0d1520);
+        }
+        .payment-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            align-items: center;
+        }
+        .payment-info h3 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 16px;
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .payment-info p {
+            color: var(--text-dim);
+            margin-bottom: 20px;
+            line-height: 1.8;
+        }
+        .payment-steps {
+            list-style: none;
+            margin-bottom: 30px;
+        }
+        .payment-steps li {
+            display: flex; align-items: center; gap: 14px;
+            padding: 12px 0;
+            border-bottom: 1px solid var(--border);
+            font-size: 0.95rem;
+        }
+        .payment-steps li:last-child { border-bottom: none; }
+        .step-num {
+            width: 32px; height: 32px;
+            background: rgba(0,212,255,0.15);
+            border: 1px solid rgba(0,212,255,0.3);
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 0.85rem;
+            color: var(--primary);
+            flex-shrink: 0;
+        }
+        .qr-codes {
+            display: flex; gap: 30px;
+            justify-content: center;
+        }
+        .qr-item {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 30px;
+            text-align: center;
+            transition: all 0.4s;
+        }
+        .qr-item:hover {
+            border-color: var(--primary);
+            box-shadow: var(--glow);
+            transform: translateY(-4px);
+        }
+        .qr-placeholder {
+            width: 180px; height: 180px;
+            background: #fff;
+            border-radius: 12px;
+            margin: 0 auto 16px;
+            display: flex; align-items: center; justify-content: center;
+            flex-direction: column;
+            gap: 8px;
+            color: #333;
+            font-size: 0.85rem;
+            position: relative;
+            overflow: hidden;
+        }
+        .qr-placeholder::before {
+            content: '';
+            position: absolute;
+            width: 140px; height: 140px;
+            border: 3px solid #ddd;
+            border-radius: 8px;
+        }
+        .qr-placeholder i { font-size: 2.5rem; color: #bbb; z-index: 1; }
+        .qr-label {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+        .qr-desc { font-size: 0.85rem; color: var(--text-dim); }
+
+        /* ========== 页脚 ========== */
+        .footer {
+            background: #060a10;
+            border-top: 1px solid var(--border);
+            padding: 60px 0 30px;
+        }
+        .footer-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr;
+            gap: 40px;
+            margin-bottom: 40px;
+        }
+        .footer-brand .logo { margin-bottom: 16px; }
+        .footer-brand p {
+            color: var(--text-dim);
+            font-size: 0.95rem;
+            line-height: 1.7;
+            margin-bottom: 20px;
+        }
+        .social-links { display: flex; gap: 12px; }
+        .social-links a {
+            width: 40px; height: 40px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            display: flex; align-items: center; justify-content: center;
+            color: var(--text-dim);
+            transition: all 0.3s;
+        }
+        .social-links a:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+            box-shadow: var(--glow);
+        }
+        .footer-title {
+            font-size: 1.05rem;
+            font-weight: 700;
+            margin-bottom: 20px;
+            color: var(--primary);
+        }
+        .footer-links { list-style: none; }
+        .footer-links li { margin-bottom: 12px; }
+        .footer-links a {
+            color: var(--text-dim);
+            font-size: 0.95rem;
+            transition: all 0.3s;
+        }
+        .footer-links a:hover { color: var(--primary); padding-left: 6px; }
+        .footer-bottom {
+            border-top: 1px solid var(--border);
+            padding-top: 24px;
+            display: flex; align-items: center; justify-content: space-between;
+            font-size: 0.9rem;
+            color: var(--text-dim);
+        }
+
+        /* ========== 响应式 ========== */
+        @media (max-width: 1024px) {
+            .categories-grid { grid-template-columns: repeat(3, 1fr); }
+            .products-grid { grid-template-columns: repeat(2, 1fr); }
+            .footer-grid { grid-template-columns: 1fr 1fr; }
+        }
+        @media (max-width: 768px) {
+            .nav-links { display: none; }
+            .mobile-toggle { display: block; }
+            .hero-carousel { height: 420px; }
+            .slide-title { font-size: 2rem; }
+            .slide-content { padding: 0 30px; }
+            .categories-grid { grid-template-columns: repeat(2, 1fr); }
+            .products-grid { grid-template-columns: 1fr; }
+            .payment-grid { grid-template-columns: 1fr; }
+            .qr-codes { flex-direction: column; align-items: center; }
+            .footer-grid { grid-template-columns: 1fr; }
+        }
+
+        /* ========== 动画 ========== */
+        .fade-up {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.6s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+        .fade-up.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    </style>
+</head>
+<body>
+
+<!-- ===== 导航栏 ===== -->
+<nav class="navbar" id="navbar">
+    <div class="container nav-inner">
+        <a href="#" class="logo">
+            <div class="logo-icon"><i class="fas fa-bolt"></i></div>
+            <span class="logo-text">机电工程资料库</span>
+        </a>
+        <ul class="nav-links">
+            <li><a href="#" class="active">首页</a></li>
+            <li><a href="#categories">资料分类</a></li>
+            <li><a href="#products">热门资料</a></li>
+            <li><a href="#payment">扫码支付</a></li>
+            <li><a href="#">定制服务</a></li>
+            <li><a href="#">关于我们</a></li>
+        </ul>
+        <div class="nav-actions">
+            <a href="#" class="btn btn-outline"><i class="fas fa-search"></i> 搜索</a>
+            <a href="#" class="btn btn-primary cart-badge">
+                <i class="fas fa-shopping-cart"></i> 购物车
+                <span class="badge">3</span>
+            </a>
+        </div>
+        <button class="mobile-toggle" onclick="toggleMobileMenu()">
+            <i class="fas fa-bars"></i>
+        </button>
+    </div>
+</nav>
+
+<!-- ===== 轮播图 ===== -->
+<section class="hero-carousel" id="heroCarousel">
+    <div class="carousel-track" id="carouselTrack">
+        <!-- 幻灯片 1 -->
+        <div class="carousel-slide">
+            <div class="slide-bg" style="background-image: url('https://images.unsplash.com/photo-1581092160607-ee226a18f58e?w=1600&q=80');"></div>
+            <div class="slide-content">
+                <span class="slide-tag"><i class="fas fa-bolt"></i> 专业机电资料</span>
+                <h1 class="slide-title">30年机电工程经验<br>倾力打造技术资料库</h1>
+                <p class="slide-desc">涵盖煤矿机电、运输系统、排水设计、提升系统全流程技术文档，助您轻松应对工程挑战。</p>
+                <a href="#products" class="btn btn-primary"><i class="fas fa-arrow-right"></i> 浏览资料</a>
+            </div>
+        </div>
+        <!-- 幻灯片 2 -->
+        <div class="carousel-slide">
+            <div class="slide-bg" style="background-image: url('https://images.unsplash.com/photo-1504384308090-c894fdcc538d?w=1600&q=80');"></div>
+            <div class="slide-content">
+                <span class="slide-tag"><i class="fas fa-calculator"></i> 自动计算表格</span>
+                <h1 class="slide-title">智能计算表格<br>让工程计算零出错</h1>
+                <p class="slide-desc">机电参数自动计算、负荷计算、电缆选型一键生成，支持Excel/WPS直接打开使用。</p>
+                <a href="#products" class="btn btn-primary"><i class="fas fa-download"></i> 立即下载</a>
+            </div>
+        </div>
+        <!-- 幻灯片 3 -->
+        <div class="carousel-slide">
+            <div class="slide-bg" style="background-image: url('https://images.unsplash.com/photo-1581094794329-c8112a89af12?w=1600&q=80');"></div>
+            <div class="slide-content">
+                <span class="slide-tag"><i class="fas fa-drafting-compass"></i> CAD图纸定制</span>
+                <h1 class="slide-title">专业CAD图纸<br>支持远程安装指导</h1>
+                <p class="slide-desc">提供煤矿机电全套CAD图纸，支持DWG格式，可定制修改，远程协助安装使用。</p>
+                <a href="#payment" class="btn btn-primary"><i class="fas fa-qrcode"></i> 扫码购买</a>
+            </div>
+        </div>
+    </div>
+    <button class="carousel-nav carousel-prev" onclick="changeSlide(-1)"><i class="fas fa-chevron-left"></i></button>
+    <button class="carousel-nav carousel-next" onclick="changeSlide(1)"><i class="fas fa-chevron-right"></i></button>
+    <div class="carousel-indicators" id="indicators"></div>
+</section>
+
+<!-- ===== 商品分类 ===== -->
+<section class="section" id="categories">
+    <div class="container">
+        <div class="section-header fade-up">
+            <span class="section-tag">资料分类</span>
+            <h2 class="section-title">专业资料分类</h2>
+            <p class="section-desc">覆盖机电工程全领域，精准分类，快速找到您需要的资料</p>
+        </div>
+        <div class="categories-grid" id="categoriesGrid">
+            <!-- JS 动态生成 -->
+        </div>
+    </div>
+</section>
+
+<!-- ===== 热门商品 ===== -->
+<section class="section" id="products" style="background: #080c14;">
+    <div class="container">
+        <div class="section-header fade-up">
+            <span class="section-tag">热门资料</span>
+            <h2 class="section-title">热门下载资料</h2>
+            <p class="section-desc">工程师们正在下载这些资料，品质保证，即买即用</p>
+        </div>
+        <div class="products-grid" id="productsGrid">
+            <!-- JS 动态生成 -->
+        </div>
+        <div style="text-align: center; margin-top: 50px;">
+            <a href="#" class="btn btn-outline" style="padding: 14px 40px; font-size: 1.05rem;">
+                <i class="fas fa-th-large"></i> 查看全部资料
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- ===== 扫码支付 ===== -->
+<section class="section payment-section" id="payment">
+    <div class="container">
+        <div class="section-header fade-up">
+            <span class="section-tag">便捷支付</span>
+            <h2 class="section-title">扫码支付 即刻下载</h2>
+            <p class="section-desc">支持微信、支付宝扫码支付，付款后自动发送下载链接</p>
+        </div>
+        <div class="payment-grid fade-up">
+            <div class="payment-info">
+                <h3><i class="fas fa-mobile-alt"></i> 如何购买？</h3>
+                <p>我们提供最简单快捷的购买方式，无需注册，扫码即付，付款后系统自动发送下载地址到您的微信或邮箱。</p>
+                <ul class="payment-steps">
+                    <li>
+                        <span class="step-num">1</span>
+                        <span>选择您需要的资料，点击「购买」获取支付金额</span>
+                    </li>
+                    <li>
+                        <span class="step-num">2</span>
+                        <span>使用微信或支付宝扫描对应二维码完成付款</span>
+                    </li>
+                    <li>
+                        <span class="step-num">3</span>
+                        <span>付款后截图，通过客服微信发送订单号</span>
+                    </li>
+                    <li>
+                        <span class="step-num">4</span>
+                        <span>客服验证后即时发送下载链接 + 远程安装指导</span>
+                    </li>
+                </ul>
+                <a href="#" class="btn btn-primary"><i class="fas fa-headset"></i> 联系客服</a>
+            </div>
+            <div class="qr-codes">
+                <div class="qr-item fade-up">
+                    <div class="qr-placeholder">
+                        <!-- 此处替换为您的微信收款码图片 -->
+                        <i class="fab fa-weixin"></i>
+                        <span style="font-size:0.75rem; color:#999;">微信收款码</span>
+                    </div>
+                    <div class="qr-label"><i class="fab fa-weixin" style="color:#07c160;"></i> 微信支付</div>
+                    <div class="qr-desc">扫码使用微信付款</div>
+                </div>
+                <div class="qr-item fade-up">
+                    <div class="qr-placeholder">
+                        <!-- 此处替换为您的支付宝收款码图片 -->
+                        <i class="fab fa-alipay"></i>
+                        <span style="font-size:0.75rem; color:#999;">支付宝收款码</span>
+                    </div>
+                    <div class="qr-label"><i class="fab fa-alipay" style="color:#1677ff;"></i> 支付宝支付</div>
+                    <div class="qr-desc">扫码使用支付宝付款</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===== 页脚 ===== -->
+<footer class="footer">
+    <div class="container">
+        <div class="footer-grid">
+            <div class="footer-brand">
+                <div class="logo" style="justify-content:flex-start;">
+                    <div class="logo-icon"><i class="fas fa-bolt"></i></div>
+                    <span class="logo-text">机电工程资料库</span>
+                </div>
+                <p>专注机电工程技术资料分享，拥有30年煤矿机电实战经验，提供高质量电子书、计算表格、CAD图纸及专业软件。</p>
+                <div class="social-links">
+                    <a href="#"><i class="fab fa-weixin"></i></a>
+                    <a href="#"><i class="fab fa-qq"></i></a>
+                    <a href="#"><i class="fas fa-envelope"></i></a>
+                    <a href="#"><i class="fab fa-github"></i></a>
+                </div>
+            </div>
+            <div>
+                <h4 class="footer-title">资料分类</h4>
+                <ul class="footer-links">
+                    <li><a href="#">电子书/技术手册</a></li>
+                    <li><a href="#">自动计算表格</a></li>
+                    <li><a href="#">CAD图纸</a></li>
+                    <li><a href="#">专业软件</a></li>
+                </ul>
+            </div>
+            <div>
+                <h4 class="footer-title">快速链接</h4>
+                <ul class="footer-links">
+                    <li><a href="#">首页</a></li>
+                    <li><a href="#">热门下载</a></li>
+                    <li><a href="#">定制服务</a></li>
+                    <li><a href="#">使用教程</a></li>
+                </ul>
+            </div>
+            <div>
+                <h4 class="footer-title">联系我们</h4>
+                <ul class="footer-links">
+                    <li><i class="fas fa-phone" style="color:var(--primary); margin-right:8px;"></i> 客服微信：xxx</li>
+                    <li><i class="fas fa-envelope" style="color:var(--primary); margin-right:8px;"></i> email@xxx.com</li>
+                    <li><i class="fas fa-clock" style="color:var(--primary); margin-right:8px;"></i> 9:00 - 22:00</li>
+                    <li><i class="fas fa-map-marker-alt" style="color:var(--primary); margin-right:8px;"></i> 远程服务全国</li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <span>© 2026 机电工程资料库 · 保留所有权利</span>
+            <span>浙ICP备XXXXXXXX号</span>
+        </div>
+    </div>
+</footer>
+
+<!-- ===== JavaScript ===== -->
+<script>
+    // ========== 轮播图逻辑 ==========
+    const slides = document.querySelectorAll('.carousel-slide');
+    const track = document.getElementById('carouselTrack');
+    const indicatorsContainer = document.getElementById('indicators');
+    let currentSlide = 0;
+    let autoPlayTimer;
+
+    // 生成指示器
+    slides.forEach((_, i) => {
+        const dot = document.createElement('div');
+        dot.className = 'indicator' + (i === 0 ? ' active' : '');
+        dot.onclick = () => goToSlide(i);
+        indicatorsContainer.appendChild(dot);
+    });
+
+    function updateCarousel() {
+        track.style.transform = `translateX(-${currentSlide * 100}%)`;
+        document.querySelectorAll('.indicator').forEach((d, i) => {
+            d.classList.toggle('active', i === currentSlide);
+        });
+    }
+
+    function changeSlide(dir) {
+        currentSlide = (currentSlide + dir + slides.length) % slides.length;
+        updateCarousel();
+        resetAutoPlay();
+    }
+
+    function goToSlide(n) {
+        currentSlide = n;
+        updateCarousel();
+        resetAutoPlay();
+    }
+
+    function resetAutoPlay() {
+        clearInterval(autoPlayTimer);
+        autoPlayTimer = setInterval(() => changeSlide(1), 5000);
+    }
+    resetAutoPlay();
+
+    // ========== 商品分类数据 ==========
+    const categories = [
+        { icon: 'fas fa-book', name: '电子书/技术手册', count: '128份资料' },
+        { icon: 'fas fa-table-cells', name: '自动计算表格', count: '86份资料' },
+        { icon: 'fas fa-drafting-compass', name: 'CAD图纸', count: '215份资料' },
+        { icon: 'fas fa-desktop', name: '专业软件', count: '47款软件' },
+        { icon: 'fas fa-tools', name: '定制服务', count: '远程安装' },
+    ];
+
+    const categoriesGrid = document.getElementById('categoriesGrid');
+    categories.forEach(cat => {
+        categoriesGrid.innerHTML += `
+            <div class="cat-card fade-up">
+                <div class="cat-icon"><i class="${cat.icon}"></i></div>
+                <div class="cat-name">${cat.name}</div>
+                <div class="cat-count">${cat.count}</div>
+            </div>
+        `;
+    });
+
+    // ========== 热门商品数据 ==========
+    const products = [
+        {
+            badge: 'hot', badgeText: '热门',
+            icon: 'fas fa-bolt',
+            title: '煤矿机电设备选型计算手册（Excel自动计算版）',
+            meta: [{ icon: 'fas fa-download', text: '2.3k次下载' }, { icon: 'fas fa-star', text: '4.9分' }],
+            price: '68.00', unit: '元/份',
+        },
+        {
+            badge: 'new', badgeText: '新品',
+            icon: 'fas fa-water',
+            title: '矿井排水系统全套CAD图纸（含计算书）',
+            meta: [{ icon: 'fas fa-download', text: '1.8k次下载' }, { icon: 'fas fa-star', text: '4.8分' }],
+            price: '128.00', unit: '元/套',
+        },
+        {
+            badge: 'hot', badgeText: '热门',
+            icon: 'fas fa-cable-car',
+            title: '提升运输系统电气控制图集（DWG格式）',
+            meta: [{ icon: 'fas fa-download', text: '1.5k次下载' }, { icon: 'fas fa-star', text: '4.7分' }],
+            price: '98.00', unit: '元/套',
+        },
+        {
+            badge: 'free', badgeText: '免费',
+            icon: 'fas fa-file-word',
+            title: '《煤矿安全规程》机电部分解读（PDF版）',
+            meta: [{ icon: 'fas fa-download', text: '5.6k次下载' }, { icon: 'fas fa-star', text: '4.9分' }],
+            price: '0.00', unit: '免费下载',
+        },
+        {
+            badge: 'hot', badgeText: '热门',
+            icon: 'fas fa-calculator',
+            title: '机电负荷计算自动表格（含需要系数法）',
+            meta: [{ icon: 'fas fa-download', text: '3.1k次下载' }, { icon: 'fas fa-star', text: '4.9分' }],
+            price: '48.00', unit: '元/份',
+        },
+        {
+            badge: 'new', badgeText: '新品',
+            icon: 'fas fa-screwdriver-wrench',
+            title: '煤矿雨季三防专项技术方案模板',
+            meta: [{ icon: 'fas fa-download', text: '980次下载' }, { icon: 'fas fa-star', text: '4.8分' }],
+            price: '88.00', unit: '元/份',
+        },
+        {
+            badge: '', badgeText: '',
+            icon: 'fas fa-display',
+            title: '机电设备管理软件（含远程安装指导）',
+            meta: [{ icon: 'fas fa-download', text: '760次下载' }, { icon: 'fas fa-star', text: '4.6分' }],
+            price: '198.00', unit: '元/套',
+        },
+        {
+            badge: '', badgeText: '',
+            icon: 'fas fa-book-open',
+            title: '30年机电矿长工作经验总结（电子书）',
+            meta: [{ icon: 'fas fa-download', text: '4.2k次下载' }, { icon: 'fas fa-star', text: '5.0分' }],
+            price: '58.00', unit: '元/本',
+        },
+    ];
+
+    const productsGrid = document.getElementById('productsGrid');
+    products.forEach(p => {
+        const badgeHtml = p.badge ? `<span class="product-badge badge-${p.badge}">${p.badgeText}</span>` : '';
+        const metaHtml = p.meta.map(m => `<span><i class="${m.icon}"></i> ${m.text}</span>`).join('');
+        const btnText = p.price === '0.00' ? '免费下载' : '立即购买';
+        productsGrid.innerHTML += `
+            <div class="product-card fade-up">
+                ${badgeHtml}
+                <div class="product-thumb"><i class="${p.icon}"></i></div>
+                <div class="product-info">
+                    <div class="product-title">${p.title}</div>
+                    <div class="product-meta">${metaHtml}</div>
+                    <div class="product-bottom">
+                        <div class="product-price">¥${p.price} <span class="unit">${p.unit}</span></div>
+                        <button class="btn-buy">${btnText}</button>
+                    </div>
+                </div>
+            </div>
+        `;
+    });
+
+    // ========== 滚动动画 ==========
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) entry.target.classList.add('visible');
+        });
+    }, { threshold: 0.1 });
+    document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
+
+    // ========== 导航栏滚动效果 ==========
+    window.addEventListener('scroll', () => {
+        document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 50);
+    });
+
+    // ========== 移动端菜单 ==========
+    function toggleMobileMenu() {
+        const links = document.querySelector('.nav-links');
+        links.style.display = links.style.display === 'flex' ? 'none' : 'flex';
+    }
+</script>
+</body>
+</html>
